@@ -1,0 +1,511 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Fraunces', Georgia, Cambria, 'Times New Roman', serif;
+
+    /* Primary SIBHN Brand Identity: Forest Green, Deep Teal & Dark Teal */
+    --color-forest: #123B32;            /* Dominant Forest Green */
+    --color-forest-deep: #0C2A23;       /* Deepest Forest structural anchor */
+    --color-teal: #133034;              /* Deep Teal complementary dark tone */
+    --color-teal-dark: #1B3236;         /* Dark Teal complementary dark accent */
+    --color-teal-deep: #0E2528;         /* Deepest Teal video/code frame */
+
+    /* Principal Warm Gold Accent (from Official Logo) */
+    --color-gold: #DE944C;              /* Official Warm Gold */
+    --color-gold-deep: #9F5A1C;         /* Accessible Deep Gold for light backgrounds */
+    --color-gold-soft: #FBF0E4;         /* Subtle Warm Gold highlight tint */
+
+    /* Editorial Neutral Surfaces (Eliminating Excessive White) */
+    --color-ivory: #F2F0E8;             /* Warm Ivory */
+    --color-cream: #F2F0E8;             /* Alias to Warm Ivory base canvas */
+    --color-sage: #E8EDE8;              /* Soft Sage */
+    --color-sand: #EDE5D8;              /* Warm Sand */
+
+    /* Readable Typography & Editorial Rules */
+    --color-ink: #202B27;               /* Main readable charcoal-forest text */
+    --color-muted: #68736D;             /* Secondary muted slate-sage text */
+    --color-rule: #D6D3C7;              /* Refined Warm Ivory/Sand border */
+    --color-rule-sage: #C8D3C9;         /* Subtle Sage surface border */
+
+    /* Backwards-compatible legacy CTA tokens (non-dominant, blog compatibility only) */
+    --color-plum: #60149B;
+    --color-plum-deep: #4A0E79;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 7.5rem;
+        background-color: var(--color-cream);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+    }
+
+    @media (max-width: 1023px) {
+        html {
+            scroll-padding-top: 5.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--color-cream);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 3px solid var(--color-gold);
+        outline-offset: 3px;
+    }
+
+    /* Prevent iOS zoom and ensure comfortable form input scale */
+    input,
+    select,
+    textarea {
+        font: inherit;
+        font-size: max(1rem, 1em);
+    }
+}
+
+/* Cross-document smooth page transitions when supported and motion is enabled */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+/* Visually hidden utility that reveals focusable skip links on focus */
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 60;
+    background-color: var(--color-forest);
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+/* Alpine cloak helper */
+[x-cloak] {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Editorial Typography & Container Rhythm
+ * -------------------------------------------------------------------------- */
+.editorial-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3.2vw, 2.5rem);
+}
+
+.font-editorial {
+    font-family: var(--font-display);
+}
+
+.heading-display {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.25rem + 2.8vw, 3.65rem);
+    line-height: 1.09;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.heading-section {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 1.15rem + 1.55vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.heading-sub {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.5rem);
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+}
+
+.eyebrow {
+    font-size: 0.725rem;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* Editorial Prose Measure */
+.prose-editorial {
+    max-width: 68ch;
+}
+
+/* --------------------------------------------------------------------------
+ * SIBHN Editorial Surfaces, Background Patterns & Refined Card Depth
+ * -------------------------------------------------------------------------- */
+.sibhn-dot-surface {
+    background-image: radial-gradient(rgba(18, 59, 50, 0.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.sibhn-dot-surface-dark {
+    background-image: radial-gradient(rgba(222, 148, 76, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.sibhn-geo-grid {
+    background-image:
+        linear-gradient(to right, rgba(18, 59, 50, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 59, 50, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+}
+
+.sibhn-hero-backdrop {
+    background-color: var(--color-forest);
+    background-image:
+        radial-gradient(54% 72% at 90% 16%, rgba(222, 148, 76, 0.16), transparent 66%),
+        radial-gradient(48% 58% at 14% 88%, rgba(19, 48, 52, 0.72), transparent 70%),
+        linear-gradient(135deg, #123b32 0%, #133034 58%, #0c2a23 100%);
+}
+
+.sibhn-band-dark {
+    background-color: var(--color-forest);
+    background-image:
+        radial-gradient(50% 65% at 88% 18%, rgba(222, 148, 76, 0.14), transparent 68%),
+        radial-gradient(45% 58% at 10% 88%, rgba(19, 48, 52, 0.65), transparent 70%),
+        linear-gradient(135deg, #123b32 0%, #133034 62%, #0c2a23 100%);
+}
+
+.sibhn-band-teal {
+    background-color: var(--color-teal);
+    background-image:
+        radial-gradient(50% 65% at 86% 20%, rgba(222, 148, 76, 0.14), transparent 68%),
+        linear-gradient(135deg, #133034 0%, #1b3236 55%, #123b32 100%);
+}
+
+.sibhn-surface-ivory {
+    background-color: var(--color-ivory);
+    background-image:
+        radial-gradient(46% 52% at 94% 12%, rgba(222, 148, 76, 0.075), transparent 68%);
+}
+
+.sibhn-surface-sage {
+    background-color: var(--color-sage);
+    background-image:
+        radial-gradient(48% 58% at 8% 12%, rgba(18, 59, 50, 0.045), transparent 65%),
+        radial-gradient(42% 52% at 92% 88%, rgba(222, 148, 76, 0.07), transparent 65%);
+}
+
+.sibhn-surface-sand {
+    background-color: var(--color-sand);
+    background-image:
+        radial-gradient(46% 56% at 92% 14%, rgba(222, 148, 76, 0.12), transparent 68%),
+        radial-gradient(40% 50% at 8% 90%, rgba(18, 59, 50, 0.045), transparent 68%);
+}
+
+.sibhn-surface-soft {
+    background-color: var(--color-sage);
+    background-image:
+        radial-gradient(48% 58% at 8% 12%, rgba(18, 59, 50, 0.045), transparent 65%),
+        radial-gradient(42% 52% at 92% 88%, rgba(222, 148, 76, 0.07), transparent 65%);
+}
+
+.sibhn-accent-rule {
+    background: linear-gradient(90deg, var(--color-gold) 0%, #c88641 48%, var(--color-forest) 100%);
+}
+
+.sibhn-card {
+    border: 1px solid var(--color-rule);
+    border-radius: 0.375rem;
+    background-color: #fbfaf6;
+    box-shadow: 0 2px 10px -4px rgba(18, 59, 50, 0.07), 0 1px 4px -1px rgba(18, 59, 50, 0.04);
+    transition: border-color 240ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sibhn-card:hover {
+    border-color: rgba(18, 59, 50, 0.32);
+    box-shadow: 0 16px 30px -16px rgba(18, 59, 50, 0.14), 0 4px 12px -6px rgba(19, 48, 52, 0.07);
+}
+
+/* User-invalid form feedback only after interaction */
+.sibhn-field:user-invalid {
+    border-color: #b42318;
+}
+
+/* Native <dialog> modal scroll containment */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* --------------------------------------------------------------------------
+ * SIBHN Motion & Parallax System (Compositor-only transforms, progressive opt-in)
+ * -------------------------------------------------------------------------- */
+@keyframes sibhn-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sibhn-hero-kenburns {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.04);
+    }
+}
+
+@keyframes sibhn-cursor-blink {
+    0%,
+    48% {
+        opacity: 1;
+    }
+    52%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes sibhn-scroll-cue {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, 5px, 0);
+    }
+}
+
+@keyframes sibhn-float-subtle {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -8px, 0);
+    }
+}
+
+@keyframes sibhn-parallax-drift {
+    from {
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        transform: translate3d(0, -18px, 0);
+    }
+}
+
+@keyframes sibhn-track-grow {
+    from {
+        transform: scaleY(0.08);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.hero-enter {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: sibhn-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--hero-delay, 0ms);
+    }
+}
+
+.hero-image-drift {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: sibhn-hero-kenburns 18s ease-in-out infinite alternate;
+        will-change: transform;
+    }
+}
+
+.ambient-float {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+        animation: sibhn-float-subtle 9s ease-in-out infinite;
+    }
+}
+
+/* Native CSS scroll-driven parallax for desktop viewports, progressively enhanced */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .sibhn-parallax-item {
+            animation: sibhn-parallax-drift linear both;
+            animation-timeline: view();
+            animation-range: entry 0% exit 100%;
+            will-change: transform;
+        }
+    }
+}
+
+.typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-inline-start: 2px;
+    vertical-align: -0.15em;
+    background-color: var(--color-gold);
+    @media (prefers-reduced-motion: no-preference) {
+        animation: sibhn-cursor-blink 1.05s steps(1, end) infinite;
+    }
+}
+
+.scroll-cue-arrow {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: sibhn-scroll-cue 2.2s ease-in-out infinite;
+    }
+}
+
+/* Scroll Reveal System: visible by default unless html.js-motion + no-preference */
+@media (prefers-reduced-motion: no-preference) {
+    html.js-motion [data-reveal] {
+        opacity: 0;
+        transition-property: opacity, transform;
+        transition-duration: 460ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    html.js-motion [data-reveal='up'] {
+        transform: translate3d(0, 14px, 0);
+    }
+
+    html.js-motion [data-reveal='left'] {
+        transform: translate3d(-20px, 0, 0);
+    }
+
+    html.js-motion [data-reveal='right'] {
+        transform: translate3d(20px, 0, 0);
+    }
+
+    html.js-motion [data-reveal='fade'] {
+        transform: none;
+    }
+
+    html.js-motion [data-reveal='line'] {
+        opacity: 1;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition-property: transform;
+        transition-duration: 700ms;
+    }
+
+    html.js-motion [data-reveal].is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleX(1);
+    }
+}
+
+/* Timeline Marker & Progress Accent */
+.timeline-marker {
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, border-color 300ms ease;
+}
+
+.is-visible .timeline-marker {
+    background-color: var(--color-forest);
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+}
+
+.timeline-track-fill {
+    transform-origin: top center;
+    @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+            animation: sibhn-track-grow linear both;
+            animation-timeline: view();
+            animation-range: entry 15% exit 80%;
+        }
+    }
+}
+
+/* Subtle interactive arrow glide inside links/buttons */
+.group:hover .motion-arrow,
+a:hover .motion-arrow,
+button:hover .motion-arrow {
+    @media (prefers-reduced-motion: no-preference) {
+        transform: translate3d(4px, 0, 0);
+    }
+}
+
+.motion-arrow {
+    display: inline-block;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Top-layer gallery lightbox dialog containment & subtle horizontal filmstrip rail */
+dialog.sibhn-gallery-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.sibhn-gallery-dialog::backdrop {
+    background: rgba(9, 24, 26, 0.88);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.sibhn-scroll-rail {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sibhn-scroll-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.sibhn-scroll-rail-dark {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(222, 148, 76, 0.55) rgba(255, 255, 255, 0.08);
+}
+
+.sibhn-scroll-rail-dark::-webkit-scrollbar {
+    height: 6px;
+}
+
+.sibhn-scroll-rail-dark::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: rgba(222, 148, 76, 0.55);
+}
